@@ -1,0 +1,51 @@
+body{
+    background:#f4f6f9;
+    font-family:Arial, sans-serif;
+}
+
+.navbar-brand{
+    font-weight:bold;
+    font-size:22px;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+}
+
+.stat-card{
+    transition:0.3s;
+}
+
+.stat-card:hover{
+    transform:translateY(-5px);
+}
+
+.high-risk{
+    color:red;
+    font-weight:bold;
+}
+
+.safe{
+    color:green;
+    font-weight:bold;
+}
+
+table{
+    background:white;
+}
+
+h1{
+    font-weight:bold;
+}
+
+.card-body h2{
+    font-size:2rem;
+}
+canvas{
+    max-height:300px;
+}
+
+.list-group-item{
+    font-size:16px;
+}
