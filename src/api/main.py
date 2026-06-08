@@ -58,14 +58,98 @@ def dashboard(
             "stats": stats
         }
     )
-@app.post("/predict-form")
+@app.post("/predict-form", response_class=HTMLResponse)
 def predict_form(
-    amount: float = Form(...)
+    request: Request,
+    db: Session = Depends(get_db),
+
+    Time: float = Form(...),
+    Amount: float = Form(...),
+
+    V1: float = Form(...),
+    V2: float = Form(...),
+    V3: float = Form(...),
+    V4: float = Form(...),
+    V5: float = Form(...),
+    V6: float = Form(...),
+    V7: float = Form(...),
+    V8: float = Form(...),
+    V9: float = Form(...),
+    V10: float = Form(...),
+    V11: float = Form(...),
+    V12: float = Form(...),
+    V13: float = Form(...),
+    V14: float = Form(...),
+    V15: float = Form(...),
+    V16: float = Form(...),
+    V17: float = Form(...),
+    V18: float = Form(...),
+    V19: float = Form(...),
+    V20: float = Form(...),
+    V21: float = Form(...),
+    V22: float = Form(...),
+    V23: float = Form(...),
+    V24: float = Form(...),
+    V25: float = Form(...),
+    V26: float = Form(...),
+    V27: float = Form(...),
+    V28: float = Form(...)
 ):
 
-    return {
-        "amount": amount
-    }
+    input_data = np.array([[
+        Time,
+        V1, V2, V3, V4,
+        V5, V6, V7, V8,
+        V9, V10, V11, V12,
+        V13, V14, V15, V16,
+        V17, V18, V19, V20,
+        V21, V22, V23, V24,
+        V25, V26, V27, V28,
+        Amount
+    ]])
+
+    df = pd.DataFrame(
+        input_data,
+        columns=[
+            "Time","V1","V2","V3","V4","V5","V6","V7",
+            "V8","V9","V10","V11","V12","V13","V14",
+            "V15","V16","V17","V18","V19","V20",
+            "V21","V22","V23","V24","V25","V26",
+            "V27","V28","Amount"
+        ]
+    )
+
+    df["Amount"] = scaler.transform(
+        df[["Amount"]]
+    )
+
+    prediction = model.predict(df)[0]
+
+    probability = model.predict_proba(df)[0][1]
+
+    prediction_text = (
+        "Fraud"
+        if prediction == 1
+        else "Not Fraud"
+    )
+
+    PredictionService.save_prediction(
+        db=db,
+        transaction_time=Time,
+        amount=Amount,
+        prediction=prediction_text,
+        probability=float(probability)
+    )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="result.html",
+        context={
+            "request": request,
+            "prediction": prediction_text,
+            "probability": round(probability * 100, 2)
+        }
+    )
 @app.post("/predict")
 def predict_fraud(
     data: FraudInput,
